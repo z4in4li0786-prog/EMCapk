@@ -1,0 +1,62 @@
+📋 Subah Ki Files Se Jo Features Abhi Baqi Hain
+1️⃣ payment folder se: Multiple Deductions & Allowances
+Aapki Python file mein:
+
+PaymentMonth model mein multiple deductions (har deduction ka alag reason aur amount) aur multiple allowances (har allowance ka alag naam aur amount) ka system tha
+
+net_pay automatically calculate hota tha (base + allowances - deductions)
+
+Hamare app mein: Abhi sirf ek deductions number aur ek allowances number hai. Multiple items ka system nahi hai.
+
+2️⃣ suppliers folder se: Supplier ko Payment Karna
+Aapki Python file mein:
+
+PaymentTransaction model tha — jab company supplier ko paisa deti hai, toh paid_amount barhta hai, remaining_amount kam hota hai, aur status Unpaid → Partially Paid → Paid hota hai
+
+Hamare app mein: Humne bill add karna banaya hai, lekin "Supplier ko paisa dena" ka koi button/form nahi hai. Isliye remaining amount hamesha total amount ke barabar rehta hai.
+
+3️⃣ project folder se: Nested Categories (Head → Daily → Monthly → Category → SubCategory → Bill)
+Aapki Python file mein 6-level ka nested system tha:
+
+Project → Head → DailyExpense → MonthlyExpense → Category → SubCategory → Bill
+
+Hamare app mein: Humne sirf Project → Head → Bill (2 level) banaya hai. Baqi levels nahi hain.
+
+4️⃣ project folder se: FinancialStatus (Owner/Partner Funding)
+Aapki Python file mein:
+
+FinancialStatus model tha jo batata tha ke project mein paisa kahan se aaya (Owner, Partner, Department)
+
+Balance calculate hota tha: total_received - total_expenses
+
+Hamare app mein: Ye feature nahi hai.
+
+5️⃣ project folder se: Project ke andar Supplier Payment/Bill
+Aapki Python file mein:
+
+Project ke andar SupplierPayment (company → supplier) aur SupplierBill (supplier → company) track hota tha
+
+Har supplier ka balance calculate hota tha (total_paid - total_received)
+
+Hamare app mein: Supplier aur Project alag alag modules hain, aapas mein linked nahi hain.
+
+6️⃣ profilepage folder se: Employee Document Delete/Update
+Aapki Python file mein:
+
+Admin document delete kar sakta tha
+
+Admin document update kar sakta tha (caption change)
+
+Hamare app mein: Sirf upload aur view hai, delete/update nahi.
+
+7️⃣ demands folder se: Role-Based Workflow (Generator/Recommender/Approver/Finance)
+Aapki Python file mein:
+
+Alag alag roles thay: generator, recommender, approver, finance
+
+Har role ka apna action tha (recommend, approve, reject, payment_release)
+
+Hamare app mein: Sirf Admin approve/reject kar sakta hai. Role-based multi-step workflow nahi hai.
+
+8️⃣ login folder se: Forgot Password / Reset Password
+Aapki Python file mein LoginSerializers tha, lekin forgot password ka system tha ya nahi, ye confirm nahi. Hamare app mein "Forgot password?" button hai lekin wo kaam nahi karta.
