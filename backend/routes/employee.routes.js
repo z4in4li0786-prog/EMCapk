@@ -71,11 +71,14 @@ router.get('/payments/history', protect, async (req, res) => {
 router.get('/documents/list', protect, async (req, res) => {
   try {
     const user = await User.findById(req.user.id);
-    if (!user || !user.employeeId) return res.json([]);
+    if (!user || !user.employeeId) {
+      return res.status(400).json({ message: 'This account is not linked to an employee.' });
+    }
     const docs = await Document.find({ employeeId: user.employeeId }).sort({ createdAt: -1 });
-    res.json(docs);
+    return res.json(docs);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error('Document list fetch failed:', error);
+    return res.status(500).json({ message: 'Documents could not be loaded.' });
   }
 });
 
@@ -177,10 +180,16 @@ router.get('/:id/payments', protect, adminOnly, async (req, res) => {
 // Admin: Kisi bhi employee ke documents
 router.get('/:id/documents', protect, adminOnly, async (req, res) => {
   try {
+    const employee = await Employee.findById(req.params.id);
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee nahi mila.' });
+    }
+
     const docs = await Document.find({ employeeId: req.params.id }).sort({ createdAt: -1 });
-    res.json(docs);
+    return res.json(docs);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error('Employee documents fetch failed:', error);
+    return res.status(500).json({ message: 'Documents could not be loaded.' });
   }
 });
 
@@ -226,17 +235,29 @@ router.post('/:id/payments', protect, adminOnly, async (req, res) => {
 router.post('/:id/documents', protect, async (req, res) => {
   try {
     const { title, fileBase64 } = req.body;
-    
-    let targetEmployeeId = req.params.id;
+
+    let targetEmployeeId;
     if (req.params.id === 'me') {
       const user = await User.findById(req.user.id);
       if (!user || !user.employeeId) {
-        return res.status(400).json({ message: 'Employee ID nahi mili.' });
+        return res.status(400).json({ message: 'This account is not linked to an employee.' });
       }
       targetEmployeeId = user.employeeId;
+    } else {
+      if (req.user.role !== 'admin') {
+        return res.status(403).json({ message: 'You can only upload documents to your own employee account.' });
+      }
+      targetEmployeeId = req.params.id;
     }
 
-    if (!fileBase64) return res.status(400).json({ message: 'File nahi mili.' });
+    const employee = await Employee.findById(targetEmployeeId);
+    if (!employee) {
+      return res.status(404).json({ message: 'Employee nahi mila.' });
+    }
+
+    if (typeof fileBase64 !== 'string' || !fileBase64.trim()) {
+      return res.status(400).json({ message: 'A document image is required.' });
+    }
 
     const document = await Document.create({
       employeeId: targetEmployeeId,
@@ -245,9 +266,10 @@ router.post('/:id/documents', protect, async (req, res) => {
       fileType: 'image'
     });
 
-    res.status(201).json({ message: 'Document upload ho gaya!', document });
+    return res.status(201).json({ message: 'Document upload ho gaya!', document });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error('Document upload failed:', error);
+    return res.status(500).json({ message: 'Document upload failed. Please try again.' });
   }
 });
 
